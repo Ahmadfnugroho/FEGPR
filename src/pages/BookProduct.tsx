@@ -401,39 +401,12 @@ export default function BookProduct() {
                 <img
                   src="/assets/images/logos/bca.svg"
                   className="w-full object-contain"
-                  alt="bank logo"
+                  alt="Bank BCA"
                 />
               </div>
               <div className="flex flex-col gap-[2px]">
-                <div className="flex items-center gap-1">
-                  <p className="font-semibold">FirstOffice Angga</p>
-                  <img
-                    src="/assets/images/icons/verify.svg"
-                    className="w-[18px] h-[18px]"
-                    alt="icon"
-                  />
-                </div>
-                <p>8008129839</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-[71px] flex shrink-0">
-                <img
-                  src="/assets/images/logos/mandiri.svg"
-                  className="w-full object-contain"
-                  alt="bank logo"
-                />
-              </div>
-              <div className="flex flex-col gap-[2px]">
-                <div className="flex items-center gap-1">
-                  <p className="font-semibold">FirstOffice Angga</p>
-                  <img
-                    src="/assets/images/icons/verify.svg"
-                    className="w-[18px] h-[18px]"
-                    alt="icon"
-                  />
-                </div>
-                <p>12379834983281</p>
+                <p className="font-semibold">Dissa Mustika</p>
+                <p>0910079531</p>
               </div>
             </div>
           </div>

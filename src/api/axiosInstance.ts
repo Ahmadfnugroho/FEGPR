@@ -1,14 +1,11 @@
 import axios from "axios";
-import { API_BASE_URL, API_KEY } from "./constants";
+import { API_BASE_URL } from "./constants";
 import debugLogger from "../utils/debugLogger";
 import { isAbortError } from "../types/axiosTypes";
 
 // Instance axios terpusat untuk API utama
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  headers: {
-    "X-API-KEY": API_KEY,
-  },
   timeout: 10000, // 10 seconds timeout
 });
 
@@ -94,7 +91,7 @@ axiosInstance.interceptors.response.use(
       // Response errors (4xx, 5xx)
       switch (error.response.status) {
         case 401:
-          error.errorMessage = 'Tidak memiliki akses. Silakan periksa API key Anda.';
+          error.errorMessage = 'Autentikasi diperlukan untuk mengakses endpoint ini.';
           break;
         case 403:
           error.errorMessage = 'Akses ditolak untuk endpoint ini.';

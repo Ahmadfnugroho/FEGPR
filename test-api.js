@@ -1,13 +1,8 @@
 import axios from 'axios';
 
 const API_BASE_URL = 'https://admin.globalphotorental.com/api';
-const API_KEY = 'gbTnWu4oBizYlgeZ0OPJlbpnG11ARjsf';
-
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  headers: {
-    'X-API-KEY': API_KEY,
-  },
   timeout: 10000,
 });
 

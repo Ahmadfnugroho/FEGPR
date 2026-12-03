@@ -2,6 +2,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const ts = require('typescript');
 
+for (const file of ['src/api/constants.ts', 'src/api/axiosInstance.ts', 'src/env.d.ts', 'docker/entrypoint.sh', '.env.example', 'test-api.js']) {
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /VITE_API_KEY|\bAPI_KEY\b|X-API-KEY/i, `${file} must not require or publish browser credentials`);
+}
+const constants = ts.transpileModule(fs.readFileSync('src/api/constants.ts', 'utf8').replace('import.meta.env', '({})'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS },
+}).outputText;
+const publicConfig = { exports: {}, window: { __ENV__: { VITE_API_URL: 'http://localhost' } } };
+require('node:vm').runInNewContext(constants, publicConfig);
+assert.equal(publicConfig.exports.API_BASE_URL, 'http://localhost/api');
+
 const source = fs.readFileSync('src/pages/BrowseProduct.tsx', 'utf8');
 const tree = ts.createSourceFile('BrowseProduct.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 let productParams;
@@ -29,6 +39,10 @@ assert.notEqual(update({ ...filter, q: 'changed' }), filter);
 const booking = fs.readFileSync('src/pages/BookProduct.tsx', 'utf8');
 assert.match(booking, /setFormErrors\(\[\{ path: \[\], message: data/);
 assert.match(booking, /role="alert"/);
+assert.match(booking, /alt="Bank BCA"/);
+assert.match(booking, />Dissa Mustika<\/p>/);
+assert.match(booking, /<p>0910079531<\/p>/);
+assert.doesNotMatch(booking, /FirstOffice|\bAngga\b|8008129839|12379834983281|mandiri|verify\.svg/i);
 const navigation = fs.readFileSync('src/components/BottomNavigation.tsx', 'utf8');
 assert.match(navigation, /href=\{`\$\{ADMIN_BASE_URL\}\/register`\}/);
 const vm = require('node:vm');
