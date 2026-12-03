@@ -83,4 +83,89 @@ assert.match(loadPage('SubCategoryDetails'), /browse-product\?subcategory=brand\
 assert.match(loadPage('CheckBooking'), /belum tersedia/);
 assert.match(loadPage('CheckBooking'), /https:\/\/wa.me\/6281212349564/);
 assert.match(fs.readFileSync('src/App.tsx', 'utf8'), /path="\*"/);
-console.log('Regression checks passed: existing filters/alerts/navigation, catalogue redirects, unavailable lookup, success state validation, catchall.');
+function declaration(file, name) {
+  const text = fs.readFileSync(file, 'utf8');
+  const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let found;
+  function walk(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(ast) === name) found = node.initializer.getText(ast);
+    ts.forEachChild(node, walk);
+  }
+  walk(ast);
+  assert.ok(found, `Missing declaration: ${name}`);
+  return ts.transpileModule(`const value = ${found.replaceAll('import.meta.env.DEV', 'false')};`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText + '\nvalue;';
+}
+const browseFile = 'src/pages/BrowseProduct.tsx';
+const silentConsole = { log() {}, error() {} };
+const context = {
+  URLSearchParams, AbortController, console: silentConsole,
+  filter, priceRange: { min: 100, max: 500 }, sort: 'price', order: 'desc', pageSize: 2,
+  useCallback: fn => fn, safeForEach: (items, fn) => items.forEach(fn),
+};
+const build = vm.runInNewContext(declaration(browseFile, 'buildParams'), context);
+assert.deepEqual(build(3).getAll('category'), ['camera', 'lens']);
+assert.equal(build(3).get('filter_logic'), 'or');
+assert.equal(build(3).get('price_min'), '100');
+assert.equal(build(3).get('page'), '3');
+assert.equal(build(3).get('order'), 'desc');
+assert.equal(build(1, { ...filter, brand: [] }, null).has('price_min'), false);
+assert.equal(build(1, { ...filter, brand: [] }, null).get('filter_logic'), 'and');
+
+const priceState = declaration(browseFile, '[priceRange, setPriceRange]');
+const restored = vm.runInNewContext(priceState, {
+  params: new URLSearchParams('price_min=100&price_max=500'),
+  useState: value => typeof value === 'function' ? value() : value,
+});
+assert.equal(restored?.min, 100, 'N10: reload must restore minimum price from URL');
+assert.equal(restored?.max, 500, 'N10: reload must restore maximum price from URL');
+for (const query of ['', 'price_min=bad&price_max=500', 'price_min=-1&price_max=500', 'price_min=600&price_max=500', 'price_min=0&price_max=Infinity']) {
+  assert.equal(vm.runInNewContext(priceState, {
+    params: new URLSearchParams(query), useState: value => typeof value === 'function' ? value() : value,
+  }), null, `N10: invalid range ${query}`);
+}
+
+const bookingAst = ts.createSourceFile('BookProduct.tsx', booking, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+let calculations = [];
+function findCalculations(node) {
+  if (ts.isVariableStatement(node) && node.declarationList.declarations.some(d => ['unitPrice', 'subTotal', 'grandTotal'].includes(d.name.getText(bookingAst)))) calculations.push(node.getText(bookingAst));
+  ts.forEachChild(node, findCalculations);
+}
+findCalculations(bookingAst);
+const calculate = new Function('product', 'formData', `${calculations.join('\n')} return { subTotal, grandTotal };`);
+for (const [quantity, duration, subtotal, total] of [['2', '3', 200000, 600000], ['4', '3', 400000, 1200000], ['4', '1', 400000, 400000], ['', '1', 0, 0], ['4', '', 400000, 0]]) {
+  assert.deepEqual(calculate({ price: '100000' }, { quantity, duration }), { subTotal: subtotal, grandTotal: total });
+}
+
+async function paginationChecks() {
+  let products = [], page = 1, hasMore = true;
+  const calls = [];
+  const scope = {
+    ...context, buildParams: build, productAbortRef: { current: null },
+    axiosInstance: { get: async (url, options) => {
+      calls.push({ url, params: options.params });
+      const p = Number(options.params.page);
+      return { data: { data: [{ id: p, price: 100 }], meta: { last_page: 2, min_price: 100, max_price: 500 } } };
+    } },
+    setLoading() {}, setLoadingMore() {}, setPriceBounds() {}, setTotalPages() {}, setError() {},
+    setHasMore: value => { hasMore = value; },
+    setProducts: value => { products = typeof value === 'function' ? value(products) : value; },
+    setPage: value => { page = value; },
+  };
+  const fetchProducts = vm.runInNewContext(declaration(browseFile, 'fetchProducts').replaceAll('import.meta.env.DEV', 'false'), scope);
+  await fetchProducts(1, false);
+  const loadMore = () => vm.runInNewContext(declaration(browseFile, 'loadMoreProducts'), { hasMore, loadingMore: false, page, fetchProducts })();
+  loadMore();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(products.map(p => p.id).join(','), '1,2', 'P07: page two appends rather than replacing');
+  assert.equal(page, 2);
+  assert.equal(hasMore, false);
+  loadMore();
+  assert.equal(calls.length, 2, 'P07: last page must stop further requests');
+  await fetchProducts(1, false);
+  assert.equal(products.map(p => p.id).join(','), '1', 'P07: changed filters replace accumulated pages');
+  assert.equal(page, 1);
+  assert.equal(hasMore, true);
+  assert.equal(calls[1].params.category.length, 2);
+  console.log('Regression checks passed: existing checks; N12 quantity/duration totals; N10 repeated filters, OR/AND, price reset/reload; P07 append, terminal page, replacement. No network or booking writes.');
+}
+paginationChecks().catch(error => { console.error(error); process.exitCode = 1; });

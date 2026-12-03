@@ -94,7 +94,14 @@ export default function BrowseProduct() {
   const [priceRange, setPriceRange] = useState<{
     min: number;
     max: number;
-  } | null>(null);
+  } | null>(() => {
+    const min = Number(params.get("price_min"));
+    const max = Number(params.get("price_max"));
+    return params.has("price_min") && params.has("price_max") &&
+      Number.isFinite(min) && Number.isFinite(max) && min >= 0 && max >= min
+      ? { min, max }
+      : null;
+  });
   const [tempPriceRange, setTempPriceRange] = useState<{
     min: number;
     max: number;
