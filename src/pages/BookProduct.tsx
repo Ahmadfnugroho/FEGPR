@@ -84,7 +84,7 @@ export default function BookProduct() {
       const response = await axiosInstance.post(`/transaction`, {
         ...formData,
       });
-      navigate("/SuccessBooking", {
+      navigate("/success-booking", {
         state: {
           product,
           booking: response.data,
@@ -199,12 +199,14 @@ export default function BookProduct() {
                   placeholder="Write your complete name"
                 />
                 {formErrors.find((error) => error.path.includes("name")) && (
-                  <p className="text-red-500 text-xs">Nama Wajib Diisi</p>
+                  <p className="text-red-500 text-xs">
+                    {formErrors.find((error) => error.path.includes("name"))?.message}
+                  </p>
                 )}
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="name" className="font-semibold">
+              <label htmlFor="email" className="font-semibold">
                 Alamat Email
               </label>
               <div className="flex items-center rounded-full border border-[#000929] px-5 gap-[10px] transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0D903A]">
@@ -218,12 +220,14 @@ export default function BookProduct() {
                   name="email"
                   onChange={handleChange}
                   value={formData.email}
-                  id="name"
+                  id="email"
                   className="appearance-none outline-none w-full py-3 font-semibold placeholder:font-normal placeholder:text-[#000929]"
                   placeholder="Write your valid email"
                 />
                 {formErrors.find((error) => error.path.includes("email")) && (
-                  <p className="text-red-500 text-xs">Email Wajib Diisi</p>
+                  <p className="text-red-500 text-xs">
+                    {formErrors.find((error) => error.path.includes("email"))?.message}
+                  </p>
                 )}
               </div>
             </div>
@@ -247,7 +251,9 @@ export default function BookProduct() {
                   placeholder="Write your valid number"
                 />
                 {formErrors.find((error) => error.path.includes("phone")) && (
-                  <p className="text-red-500 text-xs">No HP Wajib Diisi</p>
+                  <p className="text-red-500 text-xs">
+                    {formErrors.find((error) => error.path.includes("phone"))?.message}
+                  </p>
                 )}
               </div>
             </div>
@@ -271,11 +277,15 @@ export default function BookProduct() {
                 />
                 {formErrors.find((error) =>
                   error.path.includes("start_date")
-                ) && <p className="text-red-500 text-xs">Tanggal Wajib Diisi</p>}
+                ) && (
+                  <p className="text-red-500 text-xs">
+                    {formErrors.find((error) => error.path.includes("start_date"))?.message}
+                  </p>
+                )}
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="name" className="font-semibold">
+              <label htmlFor="duration" className="font-semibold">
                 Durasi
               </label>
               <div className="flex items-center rounded-full border border-[#000929] px-5 gap-[10px] transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0D903A]">
@@ -304,7 +314,7 @@ export default function BookProduct() {
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="name" className="font-semibold">
+              <label htmlFor="quantity" className="font-semibold">
                 Jumlah
               </label>
               <div className="flex items-center rounded-full border border-[#000929] px-5 gap-[10px] transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0D903A]">
