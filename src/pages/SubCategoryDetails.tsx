@@ -1,3 +1,7 @@
+import { Navigate, useParams } from "react-router-dom";
+
 export default function SubCategoryDetails() {
-  return <h1>Browse</h1>;
+  const { slug } = useParams();
+  const search = new URLSearchParams({ subcategory: slug ?? "" });
+  return <Navigate to={`/browse-product?${search}`} replace />;
 }

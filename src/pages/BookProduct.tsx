@@ -100,7 +100,7 @@ export default function BookProduct() {
           ),
         );
       } else {
-        setError(data?.data?.message || "An error occurred while creating the booking.");
+        setFormErrors([{ path: [], message: data?.data?.message || "Gagal membuat booking. Silakan coba lagi." }]);
       }
     } finally {
       setLoading(false);
@@ -179,6 +179,9 @@ export default function BookProduct() {
           <hr className="border-[#F6F5FD]" />
           <div className="flex flex-col gap-4">
             <h2 className="font-bold">Isi Data Diri</h2>
+            {formErrors.filter((error) => error.path.length === 0).map((error) => (
+              <p key={error.message} role="alert" className="text-red-500 text-xs">{error.message}</p>
+            ))}
             <div className="flex flex-col gap-2">
               <label htmlFor="name" className="font-semibold">
                 Nama Lengkap

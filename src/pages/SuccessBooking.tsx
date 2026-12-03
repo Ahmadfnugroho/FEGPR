@@ -1,20 +1,40 @@
 import { Link, useLocation } from "react-router-dom";
 import { MainLayout } from "../components/Layout";
 
-type BookingState = {
-  product?: { name?: string };
-  booking?: { booking_trx_id?: string; grand_total?: number; data?: { booking_trx_id?: string; grand_total?: number } };
-};
+import { z } from "zod";
+
+const bookingDetails = z.object({
+  booking_trx_id: z.string().trim().min(1).optional(),
+  grand_total: z.union([z.number().finite().nonnegative(), z.string().regex(/^\d+(\.\d+)?$/)]).optional(),
+});
+const bookingState = z.object({
+  product: z.object({ name: z.string().optional() }).optional(),
+  booking: bookingDetails.extend({ data: bookingDetails.optional() }),
+});
 
 export default function SuccessBooking() {
   const { state } = useLocation();
-  const { product, booking } = (state ?? {}) as BookingState;
+  const parsed = bookingState.safeParse(state);
+  const { product, booking } = parsed.success ? parsed.data : {};
   const trx = booking?.booking_trx_id ?? booking?.data?.booking_trx_id;
   const total = booking?.grand_total ?? booking?.data?.grand_total;
 
+  if (!trx) {
+    return (
+      <MainLayout>
+        <section id="main-content" className="max-w-[640px] mx-auto px-4 py-16 flex flex-col items-center gap-6 text-center">
+          <h1 className="text-2xl md:text-3xl font-bold text-[#000929]">Konfirmasi booking tidak tersedia</h1>
+          <p className="text-gray-600">Halaman ini tidak memiliki data konfirmasi booking. Jika sudah mengirim pesanan, hubungi admin sebelum membuat booking lagi.</p>
+          <Link to="/check-booking" className="rounded-full px-6 py-3 bg-[#0D903A] text-white font-bold">Hubungi Admin untuk Konfirmasi</Link>
+          <Link to="/" className="rounded-full px-6 py-3 border border-[#000929] font-bold">Kembali ke Beranda</Link>
+        </section>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
-      <main
+      <section
         id="main-content"
         className="max-w-[640px] mx-auto px-4 py-16 flex flex-col items-center gap-6 text-center"
       >
@@ -69,7 +89,7 @@ export default function SuccessBooking() {
             Kembali ke Beranda
           </Link>
         </div>
-      </main>
+      </section>
     </MainLayout>
   );
 }

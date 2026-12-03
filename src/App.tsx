@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import { MainLayout } from "./components/Layout";
 import { Suspense, lazy } from "react";
 import FullScreenLoader from "./components/FullScreenLoader";
 import FloatingWhatsAppButton from "./components/FloatingWhatsAppButton";
@@ -51,6 +52,15 @@ function App() {
                 <Route path="/cara-sewa" element={<CaraSewa />} />
                 <Route path="/search" element={<SearchResults />} />
                 <Route path="/cart" element={<Cart />} />
+                <Route path="*" element={
+                  <MainLayout>
+                    <section id="main-content" className="max-w-[640px] mx-auto px-4 py-16 flex flex-col items-center gap-6 text-center">
+                      <h1 className="text-2xl md:text-3xl font-bold text-[#000929]">Halaman tidak ditemukan</h1>
+                      <p className="text-gray-600">Alamat halaman tidak tersedia. Silakan kembali ke katalog produk.</p>
+                      <Link to="/browse-product" className="rounded-full px-6 py-3 bg-[#0D903A] text-white font-bold">Lihat Katalog Produk</Link>
+                    </section>
+                  </MainLayout>
+                } />
               </Routes>
             </Suspense>
             <FloatingWhatsAppButton />

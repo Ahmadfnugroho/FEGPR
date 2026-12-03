@@ -35,7 +35,6 @@ export interface AvailabilityResult {
 
 interface Transaction {
   id: number;
-  booking_transaction_id: string;
   start_date: string;
   end_date: string;
   booking_status: string;

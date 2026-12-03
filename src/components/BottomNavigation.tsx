@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { ADMIN_BASE_URL } from "../api/constants";
 
 interface BadgeProps {
   count?: number;
@@ -233,7 +234,7 @@ export default function BottomNavigation() {
 
               {/* Registration */}
               <NavItem
-                href="https://admin.globalphotorental.com/register"
+                href={`${ADMIN_BASE_URL}/register`}
                 badge={wishlistCount}
               >
                 <div className="flex flex-col items-center text-center gap-1 transition-all duration-300 text-gray-500">

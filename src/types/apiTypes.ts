@@ -81,11 +81,10 @@ export interface AvailabilityResponse {
  */
 export interface AvailabilityTransaction {
   id: number;
-  booking_transaction_id: string;
   start_date: string;
   end_date: string;
-  booking_status: 'pending' | 'confirmed' | 'active' | 'completed' | 'cancelled';
-  details: AvailabilityTransactionDetail[];
+  booking_status: 'booking' | 'paid' | 'on_rented' | 'done' | 'cancel';
+  details_count: number;
 }
 
 /**

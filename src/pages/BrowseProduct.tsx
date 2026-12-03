@@ -188,7 +188,7 @@ export default function BrowseProduct() {
       customPriceRange?: typeof priceRange,
     ) => {
       const currentFilter = customFilter || filter;
-      const currentPriceRange = customPriceRange || priceRange;
+      const currentPriceRange = customPriceRange === undefined ? priceRange : customPriceRange;
 
       const ps = new URLSearchParams();
       if (currentFilter.q) ps.set("q", currentFilter.q);
@@ -270,13 +270,14 @@ export default function BrowseProduct() {
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search);
     const qParam = urlParams.get("q") || "";
-    setFilter({
-      category: urlParams.getAll("category") || [],
-      brand: urlParams.getAll("brand") || [],
-      subcategory: urlParams.getAll("subcategory") || [],
-      available: urlParams.getAll("available") || [],
+    const nextFilter = {
+      category: urlParams.getAll("category"),
+      brand: urlParams.getAll("brand"),
+      subcategory: urlParams.getAll("subcategory"),
+      available: urlParams.getAll("available"),
       q: qParam,
-    });
+    };
+    setFilter((previous) => JSON.stringify(previous) === JSON.stringify(nextFilter) ? previous : nextFilter);
     setSearchQuery(qParam);
     setSort(urlParams.get("sort") || "name");
     setOrder((urlParams.get("order") as "asc" | "desc") || "asc");
@@ -430,7 +431,13 @@ export default function BrowseProduct() {
         else setLoading(true);
 
         const res = await axiosInstance.get(`/products`, {
-          params: Object.fromEntries(buildParams(p)),
+          params: {
+            ...Object.fromEntries(buildParams(p)),
+            category: filter.category,
+            brand: filter.brand,
+            subcategory: filter.subcategory,
+            available: filter.available,
+          },
           signal: productAbortRef.current?.signal,
         });
 
